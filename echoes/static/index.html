@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="retro">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>YAADEIN — The Nostalgia Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Share+Tech+Mono&family=VT323&family=Bebas+Neue&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css?v=final" />
+
+<svg id="svg-filters" xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden;">
+  <defs>
+    <filter id="pixel-filter" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB" style="color-interpolation-filters:sRGB">
+      <feFlood x="3" y="3" height="1" width="1"/>
+      <feComposite width="5" height="5"/>
+      <feTile result="tile"/>
+      <feComposite in="SourceGraphic" in2="tile" operator="in" result="clipped"/>
+      <feMorphology in="clipped" operator="dilate" radius="2" result="pixelated"/>
+      <feBlend in="SourceGraphic" in2="pixelated" mode="normal" result="blend"/>
+      <feComposite in="pixelated" in2="SourceGraphic" operator="in"/>
+    </filter>
+    <filter id="vhs-filter" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="turbulence" baseFrequency="0.02 0.7" numOctaves="1" seed="2" result="turb"/>
+      <feDisplacementMap in="SourceGraphic" in2="turb" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="horror-desat">
+      <feColorMatrix type="saturate" values="0.28"/>
+    </filter>
+  </defs>
+</svg>
+</head>
+<body>
+
+<div id="crt-overlay" class="crt-overlay hidden"></div>
+<div id="scanlines" class="scanlines hidden"></div>
+<canvas id="pixel-canvas" class="pixel-canvas hidden"></canvas>
+<div id="pixel-overlay" class="pixel-overlay hidden"></div>
+<div id="artifact-grain" class="artifact-grain"></div>
+<div id="vhs-glitch-line" class="vhs-glitch-line hidden"></div>
+<canvas id="crt-lines-canvas" class="crt-lines-canvas hidden"></canvas>
+<canvas id="rain-canvas" class="rain-canvas hidden"></canvas>
+<canvas id="starfield-canvas" class="starfield-canvas hidden"></canvas>
+<canvas id="ascii-canvas" class="ascii-canvas hidden"></canvas>
+<div id="cloud-container" class="cloud-container">
+  <div class="c c1"></div>
+  <div class="c c2"></div>
+  <div class="c c3"></div>
+  <div class="c c4"></div>
+  <div class="c c5"></div>
+  <div class="c c6"></div>
+  <div class="c c7"></div>
+  <div class="c c8"></div>
+  <div class="c c9"></div>
+  <div class="c c10"></div>
+  <div class="c c11"></div>
+  <div class="c c12"></div>
+</div>
+<div id="mountain-bg" class="mountain-bg hidden">
+  <svg id="mountain-svg" viewBox="0 0 1440 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="sky-grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%"   stop-color="#b83a10"/>
+        <stop offset="22%"  stop-color="#c8521a"/>
+        <stop offset="42%"  stop-color="#c06020"/>
+        <stop offset="60%"  stop-color="#7a3c1c"/>
+        <stop offset="76%"  stop-color="#2e2018"/>
+        <stop offset="88%"  stop-color="#1b2a3b"/>
+        <stop offset="100%" stop-color="#0d1b2a"/>
+      </linearGradient>
+    </defs>
+    <rect width="1440" height="900" fill="url(#sky-grad)"/>
+    <polygon points="0,900 0,520 80,465 170,488 280,428 380,455 500,400 620,438 740,405 860,442 980,412 1100,448 1220,420 1340,452 1440,428 1440,900" fill="#0d1b2a" opacity="0.38"/>
+    <polygon points="0,900 0,600 100,562 210,582 330,535 450,568 570,518 690,552 810,524 930,558 1050,528 1170,558 1290,535 1440,560 1440,900" fill="#0d1b2a" opacity="0.65"/>
+    <polygon points="0,900 0,680 120,648 250,665 380,628 510,658 640,615 770,645 900,618 1030,648 1160,628 1300,655 1440,638 1440,900" fill="#0d1b2a" opacity="0.88"/>
+    <rect x="0" y="840" width="1440" height="60" fill="#0d1b2a"/>
+    <circle cx="1200" cy="130" r="36" fill="#f5d27a" opacity="0.22"/>
+    <circle cx="1216" cy="118" r="30" fill="#b83a10" opacity="0.88"/>
+    <circle cx="200"  cy="80"  r="1.5" fill="#fff" opacity="0.55"/>
+    <circle cx="420"  cy="50"  r="1"   fill="#f5c518" opacity="0.5"/>
+    <circle cx="620"  cy="95"  r="1.5" fill="#fff" opacity="0.4"/>
+    <circle cx="820"  cy="40"  r="1"   fill="#f5c518" opacity="0.45"/>
+    <circle cx="980"  cy="70"  r="1.5" fill="#fff" opacity="0.5"/>
+    <circle cx="1050" cy="110" r="1"   fill="#fff" opacity="0.3"/>
+    <circle cx="310"  cy="110" r="1"   fill="#fff" opacity="0.35"/>
+    <circle cx="740"  cy="55"  r="1.5" fill="#f5c518" opacity="0.4"/>
+    <circle cx="1350" cy="80"  r="1"   fill="#fff" opacity="0.5"/>
+  </svg>
+</div>
+
+<aside id="sidebar" class="sidebar">
+  <div class="sidebar-inner">
+    <div class="sidebar-label">THEME</div>
+    <button class="theme-btn active" data-theme="retro" title="Retro 8-Bit"><span class="theme-icon">👾</span></button>
+    <button class="theme-btn" data-theme="vintage" title="Vintage Film"><span class="theme-icon">📷</span></button>
+    <button class="theme-btn" data-theme="horror" title="Analog Horror"><span class="theme-icon">📼</span></button>
+    <button class="theme-btn" data-theme="cloud" title="Cloud City"><span class="theme-icon">☁️</span></button>
+    <button class="theme-btn" data-theme="latenight" title="Late Night Alone"><span class="theme-icon">🌃</span></button>
+    <button class="theme-btn" data-theme="longdrive" title="Long Drive"><span class="theme-icon">🛣️</span></button>
+    <button class="theme-btn" data-theme="win98" title="Windows 98"><span class="theme-icon">🖥️</span></button>
+    <button class="theme-btn" data-theme="polaroid" title="Polaroid Film"><span class="theme-icon">🎞️</span></button>
+    <button class="theme-btn" data-theme="arcade" title="Arcade Neon"><span class="theme-icon">🕹️</span></button>
+    <button class="theme-btn" data-theme="earlynet" title="Early Internet"><span class="theme-icon">🌐</span></button>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-label">FX</div>
+    <button class="fx-btn" id="toggle-crt" title="CRT Lines"><span class="theme-icon">📺</span></button>
+    <button class="fx-btn" id="toggle-pixel" title="Pixelate"><span class="theme-icon">🟦</span></button>
+    <button class="fx-btn" id="toggle-audio" title="Ambient Sound"><span class="theme-icon">🔊</span></button>
+    <button class="fx-btn" id="toggle-text" title="Hide UI"><span class="theme-icon">👁️</span></button>
+    <button class="fx-btn" id="toggle-smooth" title="Soft Focus"><span class="theme-icon">🫧</span></button>
+  </div>
+</aside>
+
+<div id="main-wrapper" class="main-wrapper">
+
+  <section id="landing-portal" class="landing-portal">
+    <div class="portal-bg-layer"></div>
+    <div class="portal-content">
+      <div class="logo-block">
+        <h1 class="logo-title">THE NOSTALGIA ENGINE</h1>
+        <div class="logo-subtitle">YAADEIN</div>
+        <p class="logo-tagline">Enter a year. Reclaim a feeling.</p>
+      </div>
+      <div class="input-portal">
+        <div class="input-wrapper">
+          <label class="input-label" for="year-input">YEAR OR ERA</label>
+          <input id="year-input" type="text" class="year-input"
+            placeholder="1994 · Early Internet · Y2K Era"
+            autocomplete="off" maxlength="40"/>
+          <div class="input-glow"></div>
+        </div>
+        <div class="portal-actions">
+          <button id="travel-btn" class="travel-btn">
+            <span class="btn-text">INITIATE TRAVEL</span>
+            <span class="btn-icon">◈</span>
+          </button>
+          <button id="random-btn" class="random-btn">
+            <span class="btn-icon">⟳</span>
+            <span class="btn-text">RANDOM</span>
+          </button>
+        </div>
+        <div class="slider-row">
+          <label class="slider-label" for="item-count-slider">ITEMS PER CATEGORY</label>
+          <div class="slider-track-wrap">
+            <input type="range" id="item-count-slider" class="item-slider" min="1" max="10" value="4" step="1"/>
+          </div>
+          <span class="slider-value-badge" id="slider-value-display">4</span>
+        </div>
+      </div>
+      <div class="portal-hint">
+        Try:
+        <span class="hint-chip" data-query="1994">1994</span>
+        <span class="hint-chip" data-query="Y2K Era">Y2K Era</span>
+        <span class="hint-chip" data-query="Early Internet">Early Internet</span>
+        <span class="hint-chip" data-query="1980s">1980s</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="loading-state" class="loading-state hidden">
+    <div class="loading-inner">
+      <div class="loading-orb"></div>
+      <div class="loading-text" id="loading-text">SCANNING THE ARCHIVES...</div>
+      <div class="loading-bar-wrap"><div class="loading-bar" id="loading-bar"></div></div>
+      <div class="loading-sub">Calibrating temporal coordinates</div>
+    </div>
+  </section>
+
+  <section id="results-portal" class="results-portal hidden">
+
+    <div class="results-header">
+      <button id="back-btn" class="back-btn">← RETURN</button>
+      <div class="results-year-display">
+        <div class="year-label">YOU ARE NOW IN</div>
+        <div class="year-value" id="year-display">—</div>
+      </div>
+    </div>
+
+    <div class="vibe-quote-block">
+      <div class="vibe-quote" id="vibe-quote"></div>
+    </div>
+
+    <div class="results-grid">
+      <div class="result-card" id="card-movies">
+        <div class="card-header"><span class="card-icon">🎬</span><span class="card-title">CINEMATIC MEMORY</span></div>
+        <ul class="card-list" id="list-movies"></ul>
+      </div>
+      <div class="result-card" id="card-games">
+        <div class="card-header"><span class="card-icon">🕹️</span><span class="card-title">DIGITAL PLAYGROUNDS</span></div>
+        <ul class="card-list" id="list-games"></ul>
+      </div>
+      <div class="result-card" id="card-memory">
+        <div class="card-header"><span class="card-icon">📦</span><span class="card-title">MEMORY BANK</span></div>
+        <ul class="card-list" id="list-memory"></ul>
+      </div>
+      <div class="result-card" id="card-forgotten">
+        <div class="card-header"><span class="card-icon">🔍</span><span class="card-title">FORGOTTEN GEMS</span></div>
+        <ul class="card-list" id="list-forgotten"></ul>
+      </div>
+    </div>
+
+    <div class="gems-section" id="gems-section">
+      <div class="gems-header-row">
+        <span class="gems-deco">💎</span>
+        <div>
+          <div class="gems-title">DEEP CUT ARCHIVE</div>
+          <div class="gems-sub">Things the algorithm forgot. Rabbit holes worth falling into.</div>
+        </div>
+      </div>
+      <div class="gems-grid" id="gems-grid"></div>
+      <div class="gems-search-panel">
+        <div class="gems-search-label">Explore the full era online</div>
+        <div class="gems-year-tag" id="gems-search-year">—</div>
+        <div class="gems-links-row">
+          <a id="gems-google-link" href="#" target="_blank" rel="noopener" class="gems-link-btn g-btn">🔍 Google</a>
+          <a id="gems-yt-link" href="#" target="_blank" rel="noopener" class="gems-link-btn y-btn">▶ YouTube</a>
+          <a id="gems-wiki-link" href="#" target="_blank" rel="noopener" class="gems-link-btn w-btn">📖 Wikipedia</a>
+          <a id="gems-archive-link" href="#" target="_blank" rel="noopener" class="gems-link-btn a-btn">🏛 Archive.org</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="results-footer">
+      <button id="travel-again-btn" class="travel-btn">◈ TRAVEL AGAIN</button>
+    </div>
+
+  </section>
+
+</div><div id="win98-taskbar" class="win98-taskbar hidden">
+  <div class="win98-start-btn"><span>🪟</span><span>Start</span></div>
+  <div class="win98-tray"><span id="win98-clock"></span></div>
+</div>
+
+<script src="app.js?v=final"></script>
+</body>
+</html>
